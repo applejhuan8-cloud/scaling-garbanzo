@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pdv
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}
+      POSTGRES_DB: pdv
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pdv -d pdv"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      APP_SECRET: ${APP_SECRET:?defina APP_SECRET (openssl rand -hex 32)}
+      DATABASE_URL: postgres://pdv:${POSTGRES_PASSWORD}@db:5432/pdv
+      ALLOW_INSECURE_COOKIE: ${ALLOW_INSECURE_COOKIE:-true}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+    volumes:
+      - backups:/app/data/backups
+
+volumes:
+  pgdata:
+  backups:

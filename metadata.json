@@ -1,0 +1,8 @@
+{
+  "name": "PDV Pessoal",
+  "description": "Sistema de Ponto de Venda (PDV) pessoal para gestão de frente de caixa, estoque, vendas e comprovantes no navegador.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
